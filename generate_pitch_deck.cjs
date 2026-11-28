@@ -3,9 +3,11 @@ const fs = require('fs');
 const path = require('path');
 
 const pptx = new pptxgen();
-pptx.layout = 'LAYOUT_16x9';
+// Define authentic widescreen 16:9 canvas (13.333 in x 7.5 in)
+pptx.defineLayout({ name: 'WIDE_16_9', width: 13.333, height: 7.5 });
+pptx.layout = 'WIDE_16_9';
 
-// Colors (HEX without # for pptxgenjs)
+// Brand Color Palette (HEX without # for pptxgenjs)
 const ROYAL_BLUE = '173FA8';
 const DEEP_BLUE = '102D7A';
 const BRIGHT_YELLOW = 'FFD928';
@@ -15,114 +17,153 @@ const MINT_TEAL = '20CFA0';
 const ELECTRIC_PINK = 'EC70C8';
 const DARK_INK = '151515';
 const WHITE = 'FFFFFF';
-const LIGHT_GRAY = 'F3F4F6';
+const LIGHT_GRAY = 'F8F9FA';
+const MUTED_TEXT = '555555';
 
-// Common footer / header helper
+// Helper: Standardized Header (fits within Y 0.4 to 1.4, X 0.8 to 12.5)
 function addHeader(slide, title, category) {
-  // Top category pill
+  // Category Pill
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 0.8, y: 0.4, w: 2.2, h: 0.35,
+    x: 0.8, y: 0.4, w: 2.6, h: 0.35,
     fill: { color: BRIGHT_YELLOW },
     line: { color: DARK_INK, width: 1.5 },
-    rectRadius: 0.15
+    rectRadius: 0.12
   });
   slide.addText(category.toUpperCase(), {
-    x: 0.8, y: 0.4, w: 2.2, h: 0.35,
+    x: 0.8, y: 0.4, w: 2.6, h: 0.35,
     fontSize: 9, bold: true, color: DARK_INK, align: 'center', valign: 'middle', fontFace: 'Arial'
+  });
+
+  // Hackathon Tag on top right
+  slide.addText("Scaler × Wispr • India Runs on Voice", {
+    x: 7.5, y: 0.4, w: 5.0, h: 0.35,
+    fontSize: 9, bold: true, color: DEEP_BLUE, align: 'right', fontFace: 'Arial'
   });
 
   // Slide Title
   slide.addText(title, {
-    x: 0.8, y: 0.85, w: 11.5, h: 0.65,
-    fontSize: 24, bold: true, color: ROYAL_BLUE, fontFace: 'Trebuchet MS'
+    x: 0.8, y: 0.82, w: 11.7, h: 0.65,
+    fontSize: 22, bold: true, color: ROYAL_BLUE, fontFace: 'Trebuchet MS'
   });
 }
 
+// Helper: Standardized Footer (strictly placed at Y 6.9, leaves safety margin)
 function addFooter(slide, slideNum) {
-  slide.addText("BOLOHELP • Aap Bolo, BoloHelp Sambhale! • Vibe Coding Hackathon 2026", {
-    x: 0.8, y: 7.0, w: 8.5, h: 0.3,
-    fontSize: 9, color: '666666', fontFace: 'Arial'
+  slide.addShape(pptx.shapes.LINE, {
+    x: 0.8, y: 6.8, w: 11.7, h: 0,
+    line: { color: 'D0D5DD', width: 1 }
+  });
+  slide.addText("BoloHelp • Aap Bolo, BoloHelp Sambhale! • https://bolohelp.vercel.app/", {
+    x: 0.8, y: 6.9, w: 9.0, h: 0.35,
+    fontSize: 9, color: MUTED_TEXT, fontFace: 'Arial'
   });
   slide.addText(`${slideNum} / 12`, {
-    x: 11.5, y: 7.0, w: 1.0, h: 0.3,
+    x: 10.8, y: 6.9, w: 1.7, h: 0.35,
     fontSize: 10, bold: true, color: ROYAL_BLUE, align: 'right', fontFace: 'Arial'
   });
 }
 
 // ==========================================
-// SLIDE 1: COVER
+// SLIDE 1: TITLE / COVER SLIDE
 // ==========================================
 {
   const slide = pptx.addSlide();
   slide.background = { color: WARM_CREAM };
 
-  // Main Card
+  // Main Enclosing Canvas Card
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 1.0, y: 1.0, w: 11.33, h: 5.5,
+    x: 0.8, y: 0.8, w: 11.733, h: 5.9,
     fill: { color: WHITE },
-    line: { color: DARK_INK, width: 3 },
-    rectRadius: 0.2
+    line: { color: DARK_INK, width: 2.5 },
+    rectRadius: 0.18
   });
 
-  // Badge
+  // Hackathon Badge Pill
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 1.5, y: 1.5, w: 4.8, h: 0.45,
+    x: 1.3, y: 1.25, w: 5.6, h: 0.45,
     fill: { color: BRIGHT_YELLOW },
     line: { color: DARK_INK, width: 1.5 },
     rectRadius: 0.1
   });
-  slide.addText("HACKATHON SUBMISSION • VIBE CODING 2026", {
-    x: 1.5, y: 1.5, w: 4.8, h: 0.45,
-    fontSize: 11, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
+  slide.addText("SCALER × WISPR HACKATHON • INDIA RUNS ON VOICE", {
+    x: 1.3, y: 1.25, w: 5.6, h: 0.45,
+    fontSize: 9.5, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
   });
 
-  // Big Title
+  // App Name
   slide.addText("BoloHelp", {
-    x: 1.5, y: 2.1, w: 7.0, h: 1.1,
-    fontSize: 54, bold: true, color: ROYAL_BLUE, fontFace: 'Trebuchet MS'
+    x: 1.3, y: 1.85, w: 6.5, h: 0.95,
+    fontSize: 50, bold: true, color: ROYAL_BLUE, fontFace: 'Trebuchet MS'
   });
 
   // Tagline
   slide.addText('"Aap Bolo, BoloHelp Sambhale!"', {
-    x: 1.5, y: 3.2, w: 8.5, h: 0.6,
-    fontSize: 22, bold: true, color: DEEP_BLUE, italic: true
+    x: 1.3, y: 2.85, w: 6.5, h: 0.5,
+    fontSize: 20, bold: true, color: DEEP_BLUE, italic: true
   });
 
-  // Description
-  slide.addText("The Voice-First AI Business Assistant for India's 63 Million Small Merchants.\nNo typing. No complicated accounting. Just speak your business.", {
-    x: 1.5, y: 3.9, w: 6.8, h: 0.9,
-    fontSize: 13, color: '333333', lineSpacingMultiple: 1.2
+  // Subtitle / Mission Statement
+  slide.addText("The Voice-First AI Khata & Business Assistant for India's 63M Small Merchants.\nNo forms. No typing. No accounting jargon. Just speak your business.", {
+    x: 1.3, y: 3.45, w: 6.5, h: 0.9,
+    fontSize: 12, color: '333333', lineSpacingMultiple: 1.25
   });
 
-  // Right Side Decorative Box (Mic & Language Chips)
+  // Action / Demo URL Pills
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 8.7, y: 1.8, w: 3.1, h: 4.2,
+    x: 1.3, y: 4.6, w: 3.4, h: 0.55,
+    fill: { color: NEON_LIME },
+    line: { color: DARK_INK, width: 1.5 },
+    rectRadius: 0.12
+  });
+  slide.addText("🌐 bolohelp.vercel.app", {
+    x: 1.3, y: 4.6, w: 3.4, h: 0.55,
+    fontSize: 11, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
+  });
+
+  slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+    x: 4.9, y: 4.6, w: 2.9, h: 0.55,
+    fill: { color: MINT_TEAL },
+    line: { color: DARK_INK, width: 1.5 },
+    rectRadius: 0.12
+  });
+  slide.addText("⚡ Wispr Flow Enabled", {
+    x: 4.9, y: 4.6, w: 2.9, h: 0.55,
+    fontSize: 11, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
+  });
+
+  slide.addText("GitHub: github.com/NickXBT/bolohelp", {
+    x: 1.3, y: 5.4, w: 6.5, h: 0.35,
+    fontSize: 10, color: MUTED_TEXT, bold: true
+  });
+
+  // Right Side Feature Highlight Card
+  slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+    x: 8.3, y: 1.25, w: 3.8, h: 4.9,
     fill: { color: WARM_CREAM },
     line: { color: DARK_INK, width: 2 },
     rectRadius: 0.15
   });
-  slide.addText("🎤 VOICE-FIRST", {
-    x: 8.7, y: 2.1, w: 3.1, h: 0.4,
+
+  slide.addText("🎙️ BUILT FOR BHARAT", {
+    x: 8.3, y: 1.5, w: 3.8, h: 0.4,
     fontSize: 13, bold: true, color: ROYAL_BLUE, align: 'center'
   });
-  slide.addText("• 6 Indian Languages\n• Professional Male AI Voice\n• Hindi • Marathi • Telugu\n• Tamil • English • Hinglish\n• Real-Time Local Khata\n• 100% Offline Resilient", {
-    x: 9.0, y: 2.7, w: 2.6, h: 2.8,
-    fontSize: 11, color: DARK_INK, bold: true, lineSpacingMultiple: 1.3
+
+  const coverBullets = [
+    "• Wispr Flow Speech Engine Context",
+    "• 6 Indian Languages (Hindi, Marathi, Telugu, Tamil, Hinglish, English)",
+    "• Professional Male Voice Audio Feedback",
+    "• Instant Khata Math (Sale, Credit, Return)",
+    "• 1-Click WhatsApp Payment Reminders",
+    "• 100% Offline-First Local Data Storage",
+    "• Zero Accounting Training Needed"
+  ];
+  slide.addText(coverBullets.join("\n\n"), {
+    x: 8.6, y: 2.05, w: 3.2, h: 3.8,
+    fontSize: 10, color: DARK_INK, bold: true, lineSpacingMultiple: 1.15
   });
 
-  // Live link pill
-  slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 1.5, y: 5.3, w: 4.2, h: 0.55,
-    fill: { color: NEON_LIME },
-    line: { color: DARK_INK, width: 2 },
-    rectRadius: 0.15
-  });
-  slide.addText("LIVE APP: http://127.0.0.1:5173", {
-    x: 1.5, y: 5.3, w: 4.2, h: 0.55,
-    fontSize: 11, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
-  });
-
-  slide.addNotes("Judges, welcome to BoloHelp! In India, shopkeepers don't think in double-entry bookkeeping or dropdown menus. They speak. Today, we demonstrate BoloHelp — where natural voice becomes the operating system for India's 63M micro-merchants.");
+  slide.addNotes("Judges, welcome to BoloHelp! Built for the Scaler & Wispr 'India Runs on Voice' hackathon. Shopkeepers don't think in accounting ledgers. They speak. BoloHelp turns everyday speech into an infallible digital ledger.");
 }
 
 // ==========================================
@@ -131,102 +172,138 @@ function addFooter(slide, slideNum) {
 {
   const slide = pptx.addSlide();
   slide.background = { color: WARM_CREAM };
-  addHeader(slide, "The 63 Million Notebook Economy: Chaos on the Counter", "The Problem");
+  addHeader(slide, "The 63 Million Notebook Crisis: Chaos on the Counter", "The Problem");
   addFooter(slide, 2);
 
   const cards = [
-    { title: "Lost Credit (Udhaar)", val: "₹1.2 Lakh / Year", desc: "Small shopkeepers lose up to ₹1.2 Lakh annually from forgotten oral credit and messy 'kacha khata' paper chits.", color: WHITE },
-    { title: "The Evening Tax", val: "60 Mins Every Night", desc: "Shopkeepers spend an exhausting hour tallying crumpled paper, calculator tapes, and mental notes after a 14-hour workday.", color: WHITE },
-    { title: "Tech Intimidation", val: "82% Reluctant", desc: "Existing software requires typing on small touchscreens, navigating complex menus, and reading English accounting jargon.", color: WHITE }
+    {
+      title: "Lost Credit (Udhaar)",
+      val: "₹1.2 Lakh / Year",
+      desc: "Kirana shopkeepers lose up to ₹1.2 Lakh annually from forgotten oral credit, missing dairy pages, and untracked customer chits on busy counters.",
+      icon: "📉",
+      pillBg: ELECTRIC_PINK,
+      pillText: WHITE
+    },
+    {
+      title: "The Evening Tax",
+      val: "60 Mins / Night",
+      desc: "After a grueling 14-hour workday, tired shopkeepers spend an exhausting hour tallying calculator receipts, scratched paper notes, and mental accounts.",
+      icon: "⏳",
+      pillBg: BRIGHT_YELLOW,
+      pillText: DARK_INK
+    },
+    {
+      title: "Tech Intimidation",
+      val: "82% Drop-off",
+      desc: "Existing bookkeeping apps (Tally, Vyapar, Khatabook) force shopkeepers to type on small screens, browse nested menus, and understand formal accounting jargon.",
+      icon: "📱",
+      pillBg: NEON_LIME,
+      pillText: DARK_INK
+    }
   ];
 
   cards.forEach((c, idx) => {
-    const x = 0.8 + idx * 3.9;
+    const x = 0.8 + idx * 3.97;
+    // Card background
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x, y: 1.8, w: 3.6, h: 4.6,
-      fill: { color: c.color },
-      line: { color: DARK_INK, width: 2.5 },
+      x, y: 1.6, w: 3.75, h: 4.9,
+      fill: { color: WHITE },
+      line: { color: DARK_INK, width: 2 },
       rectRadius: 0.15
     });
 
-    slide.addText(c.title, {
-      x: x + 0.2, y: 2.1, w: 3.2, h: 0.4,
-      fontSize: 13, bold: true, color: ROYAL_BLUE
+    // Pill header
+    slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+      x: x + 0.2, y: 1.85, w: 3.35, h: 0.45,
+      fill: { color: c.pillBg },
+      line: { color: DARK_INK, width: 1.2 },
+      rectRadius: 0.1
+    });
+    slide.addText(`${c.icon} ${c.title}`, {
+      x: x + 0.2, y: 1.85, w: 3.35, h: 0.45,
+      fontSize: 10.5, bold: true, color: c.pillText, align: 'center', valign: 'middle'
     });
 
+    // Metric figure
     slide.addText(c.val, {
-      x: x + 0.2, y: 2.6, w: 3.2, h: 0.7,
-      fontSize: 22, bold: true, color: ELECTRIC_PINK
+      x: x + 0.2, y: 2.5, w: 3.35, h: 0.7,
+      fontSize: 22, bold: true, color: ROYAL_BLUE, align: 'center'
     });
 
+    // Description
     slide.addText(c.desc, {
-      x: x + 0.2, y: 3.4, w: 3.2, h: 2.5,
+      x: x + 0.25, y: 3.3, w: 3.25, h: 2.9,
       fontSize: 11, color: '333333', lineSpacingMultiple: 1.3
     });
   });
 
-  slide.addNotes("63 million MSMEs power 30% of India's GDP, but 90% run on notebooks. At 10 PM, tired shopkeepers struggle with lost credit and messy records. Current fintech apps expect them to become data-entry clerks.");
+  slide.addNotes("India's 63 million MSMEs contribute 30% of our GDP, but 90% run on paper notebooks. Shopkeepers lose huge sums simply because manual tracking is friction-heavy during peak shop hours.");
 }
 
 // ==========================================
-// SLIDE 3: THE VOID (WHY INCUMBENTS FAIL)
+// SLIDE 3: MARKET VOID / COMPARISON
 // ==========================================
 {
   const slide = pptx.addSlide();
   slide.background = { color: WARM_CREAM };
-  addHeader(slide, "Why Current Digital Ledgers Fail Bharat", "Market Void");
+  addHeader(slide, "Why Current Digital Ledgers Fail Bharat's Counter", "Market Void");
   addFooter(slide, 3);
 
-  // Comparison Table
   const rows = [
     [
       { text: "Dimension", options: { bold: true, fill: { color: ROYAL_BLUE }, color: WHITE } },
-      { text: "Legacy Apps (Tally, Vyapar)", options: { bold: true, fill: { color: ROYAL_BLUE }, color: WHITE } },
+      { text: "Legacy Software (Tally, Vyapar)", options: { bold: true, fill: { color: ROYAL_BLUE }, color: WHITE } },
       { text: "Digital Khatas (Khatabook)", options: { bold: true, fill: { color: ROYAL_BLUE }, color: WHITE } },
-      { text: "BOLOHELP (Our Innovation)", options: { bold: true, fill: { color: BRIGHT_YELLOW }, color: DARK_INK } }
+      { text: "BOLOHELP (Voice-First OS)", options: { bold: true, fill: { color: BRIGHT_YELLOW }, color: DARK_INK } }
     ],
     [
-      { text: "Input Method", options: { bold: true } },
-      { text: "Keyboard & Mouse forms" },
-      { text: "Touch typing in forms" },
-      { text: "100% Conversational Voice", options: { bold: true, color: ROYAL_BLUE } }
+      { text: "Primary Input", options: { bold: true } },
+      { text: "Keyboard & Mouse form fields" },
+      { text: "Screen typing & keypad taps" },
+      { text: "100% Spoken Natural Voice", options: { bold: true, color: ROYAL_BLUE } }
     ],
     [
       { text: "Mental Model", options: { bold: true } },
-      { text: "Double-Entry Accounting" },
-      { text: "Customer List + Debit/Credit" },
-      { text: "Friendly Assistant (Natural Talk)", options: { bold: true, color: ROYAL_BLUE } }
+      { text: "Double-Entry Bookkeeping" },
+      { text: "Debit / Credit ledger columns" },
+      { text: "Conversational Cashier Assistant", options: { bold: true, color: ROYAL_BLUE } }
     ],
     [
-      { text: "Languages", options: { bold: true } },
-      { text: "English dominant" },
-      { text: "Translated UI menus" },
-      { text: "Speaks & Listens in 6 Languages", options: { bold: true, color: ROYAL_BLUE } }
+      { text: "Vernacular Speech", options: { bold: true } },
+      { text: "English accounting terms" },
+      { text: "Translated menu labels only" },
+      { text: "6 Indian Languages & Mixed Hinglish", options: { bold: true, color: ROYAL_BLUE } }
     ],
     [
-      { text: "Verification Loop", options: { bold: true } },
-      { text: "Silent manual save" },
-      { text: "Tap confirmation" },
-      { text: "Spoken Male Voice Audio Reply", options: { bold: true, color: ROYAL_BLUE } }
+      { text: "Feedback Loop", options: { bold: true } },
+      { text: "Silent software dialogs" },
+      { text: "Silent UI confirmation toast" },
+      { text: "Spoken Indian Male Audio Voice", options: { bold: true, color: ROYAL_BLUE } }
     ],
     [
-      { text: "Connectivity Need", options: { bold: true } },
-      { text: "Cloud sync required" },
+      { text: "Speech Engine", options: { bold: true } },
+      { text: "None" },
+      { text: "Dictation field plugin" },
+      { text: "Wispr Flow Context Architecture", options: { bold: true, color: ROYAL_BLUE } }
+    ],
+    [
+      { text: "Connectivity", options: { bold: true } },
+      { text: "Server sync required" },
       { text: "Cloud dependency" },
-      { text: "Instant Offline Local Storage", options: { bold: true, color: ROYAL_BLUE } }
+      { text: "Instant Offline Tenant Storage", options: { bold: true, color: ROYAL_BLUE } }
     ]
   ];
 
   slide.addTable(rows, {
-    x: 0.8, y: 1.8, w: 11.6, h: 4.6,
-    colW: [2.2, 3.1, 3.1, 3.2],
-    border: { color: DARK_INK, width: 1.5 },
-    fontSize: 11,
-    align: 'center',
+    x: 0.8, y: 1.6, w: 11.733, h: 4.9,
+    colW: [2.1, 3.1, 3.1, 3.433],
+    border: { color: DARK_INK, width: 1.2 },
+    fontSize: 10,
+    align: 'left',
     valign: 'middle'
   });
 
-  slide.addNotes("Apps like Khatabook still treat voice as an afterthought — a voice-to-text dictation box. BoloHelp replaces the entire form-filling paradigm with natural conversation.");
+  slide.addNotes("Digital khatas merely took the paper book and turned it into phone forms. BoloHelp removes the screen barrier entirely. The counter clerk speaks like they talk to a human.");
 }
 
 // ==========================================
@@ -235,109 +312,144 @@ function addFooter(slide, slideNum) {
 {
   const slide = pptx.addSlide();
   slide.background = { color: WARM_CREAM };
-  addHeader(slide, "BoloHelp: Speak It, Confirm It, Done", "The Solution");
+  addHeader(slide, "BoloHelp: Speak It, Hear It, Done", "The Solution");
   addFooter(slide, 4);
 
   const steps = [
-    { num: "1", title: "1. Shopkeeper Speaks", desc: 'Taps yellow mic: "Aaj 1500 rupaye ki sale hui" or "Ramesh ne 500 udhaar liye".', color: WARM_CREAM },
-    { num: "2", title: "2. AI Interprets & Asks", desc: 'Voice assistant detects Type, Amount, Customer and speaks confirmation aloud in a clear male voice.', color: BRIGHT_YELLOW },
-    { num: "3", title: "3. Confirmed & Synced", desc: 'One tap saves record to isolated local ledger, recalculates balances, and updates real-time analytics.', color: NEON_LIME }
+    {
+      step: "STEP 1",
+      title: "Tap Mic & Speak",
+      desc: 'The merchant taps the large yellow microphone and talks naturally in any Indian language:\n\n• "Aaj 1500 rupaye ki sale hui."\n• "Ramesh ne 500 udhaar liye."',
+      color: WARM_CREAM,
+      badgeBg: ROYAL_BLUE,
+      badgeText: WHITE
+    },
+    {
+      step: "STEP 2",
+      title: "AI Understands & Confirms",
+      desc: "Our engine extracts Transaction Type, Amount, and Customer Name in real time. It confirms verbally with a clear, respectful Indian male voice.",
+      color: BRIGHT_YELLOW,
+      badgeBg: DARK_INK,
+      badgeText: WHITE
+    },
+    {
+      step: "STEP 3",
+      title: "Ledger Updates & Syncs",
+      desc: "With 1 tap or audio consent, the record is stored locally. Customer balances, daily cashflow, and graphical reports update instantaneously.",
+      color: NEON_LIME,
+      badgeBg: ROYAL_BLUE,
+      badgeText: WHITE
+    }
   ];
 
   steps.forEach((s, idx) => {
-    const x = 0.8 + idx * 3.9;
+    const x = 0.8 + idx * 3.97;
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x, y: 1.8, w: 3.6, h: 4.6,
+      x, y: 1.6, w: 3.75, h: 4.9,
       fill: { color: WHITE },
-      line: { color: DARK_INK, width: 2.5 },
+      line: { color: DARK_INK, width: 2 },
       rectRadius: 0.15
     });
 
-    slide.addShape(pptx.shapes.OVAL, {
-      x: x + 1.3, y: 2.2, w: 1.0, h: 1.0,
-      fill: { color: s.color },
-      line: { color: DARK_INK, width: 2 }
+    slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+      x: x + 0.2, y: 1.85, w: 3.35, h: 0.45,
+      fill: { color: s.badgeBg },
+      line: { color: DARK_INK, width: 1.2 },
+      rectRadius: 0.1
     });
-    slide.addText(s.num, {
-      x: x + 1.3, y: 2.2, w: 1.0, h: 1.0,
-      fontSize: 24, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
+    slide.addText(s.step, {
+      x: x + 0.2, y: 1.85, w: 3.35, h: 0.45,
+      fontSize: 10, bold: true, color: s.badgeText, align: 'center', valign: 'middle'
     });
 
     slide.addText(s.title, {
-      x: x + 0.3, y: 3.5, w: 3.0, h: 0.5,
+      x: x + 0.2, y: 2.5, w: 3.35, h: 0.5,
       fontSize: 14, bold: true, color: ROYAL_BLUE, align: 'center'
     });
 
     slide.addText(s.desc, {
-      x: x + 0.3, y: 4.1, w: 3.0, h: 2.0,
-      fontSize: 11, color: '333333', align: 'center', lineSpacingMultiple: 1.3
+      x: x + 0.25, y: 3.15, w: 3.25, h: 3.1,
+      fontSize: 10.5, color: '333333', lineSpacingMultiple: 1.25
     });
   });
 
-  slide.addNotes("No manual accounting forms. The shopkeeper presses the large central yellow microphone, speaks naturally in Hindi, Marathi, Telugu, Tamil, English, or Hinglish, and the assistant handles everything.");
+  slide.addNotes("Three intuitive steps: Speak, Hear, Done. The merchant doesn't need to look at the screen. The spoken male voice confirmation creates immediate certainty on the counter.");
 }
 
 // ==========================================
-// SLIDE 5: VERNACULAR AI INTELLIGENCE
+// SLIDE 5: AI ENGINE & WISPR FLOW
 // ==========================================
 {
   const slide = pptx.addSlide();
   slide.background = { color: WARM_CREAM };
-  addHeader(slide, "Under the Hood: Vernacular AI Intelligence", "AI Engine");
+  addHeader(slide, "Voice AI Engine & Wispr Flow Integration Architecture", "Voice Engine");
   addFooter(slide, 5);
 
-  // Left card: Language Grid
+  // Left card: Wispr Flow Integration
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 0.8, y: 1.8, w: 5.6, h: 4.7,
+    x: 0.8, y: 1.6, w: 5.7, h: 4.9,
     fill: { color: WHITE },
-    line: { color: DARK_INK, width: 2.5 },
+    line: { color: DARK_INK, width: 2 },
     rectRadius: 0.15
   });
-  slide.addText("🌐 Supported Commercial Languages", {
-    x: 1.1, y: 2.0, w: 5.0, h: 0.4,
-    fontSize: 14, bold: true, color: ROYAL_BLUE
+
+  slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+    x: 1.0, y: 1.85, w: 5.3, h: 0.45,
+    fill: { color: BRIGHT_YELLOW },
+    line: { color: DARK_INK, width: 1.2 },
+    rectRadius: 0.1
   });
-  const langs = [
-    "• Hindi (हिंदी): 'आज 1500 रुपये की बिक्री हुई।'",
-    "• Marathi (मराठी): 'आज 1500 रुपयांची विक्री झाली.'",
-    "• Telugu (తెలుగు): 'ఈరోజు 1500 రూపాయల అమ్మకాలు జరిగాయి.'",
-    "• Tamil (தமிழ்): 'இன்று 1500 ரூபாய் விற்பனை நடந்தது.'",
-    "• English: 'Today\\'s sales were 1500 rupees.'",
-    "• Hinglish: 'Ramesh ne 500 rupaye udhaar liye.'"
-  ];
-  slide.addText(langs.join("\n\n"), {
-    x: 1.1, y: 2.6, w: 5.0, h: 3.6,
-    fontSize: 10, color: '222222', bold: true
+  slide.addText("⚡ WISPR FLOW ARCHITECTURE", {
+    x: 1.0, y: 1.85, w: 5.3, h: 0.45,
+    fontSize: 10, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
   });
 
-  // Right card: Technical Highlights
+  const wisprPoints = [
+    "• Context-Aware Voice Dictation: Designed to connect to Wispr Flow's contextual speech recognition endpoint.",
+    "• Structured Request Schema: Passes app context ({ app: { type: 'fintech_khata' } }), custom shop dictionary, and conversation buffer.",
+    "• Zero-Latency Indian English & Dialects: Transcribes high-speed vernacular voice without awkward punctuation stops.",
+    "• Dual Engine Redundancy: Seamlessly switches between Wispr Flow API and native Web Speech API if internet drops."
+  ];
+  slide.addText(wisprPoints.join("\n\n"), {
+    x: 1.05, y: 2.45, w: 5.2, h: 3.8,
+    fontSize: 10, color: '222222', lineSpacingMultiple: 1.2
+  });
+
+  // Right card: NLP & Indic Language Processing
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 6.8, y: 1.8, w: 5.6, h: 4.7,
+    x: 6.833, y: 1.6, w: 5.7, h: 4.9,
     fill: { color: WHITE },
-    line: { color: DARK_INK, width: 2.5 },
+    line: { color: DARK_INK, width: 2 },
     rectRadius: 0.15
   });
-  slide.addText("⚡ Core NLP Engine Features", {
-    x: 7.1, y: 2.0, w: 5.0, h: 0.4,
-    fontSize: 14, bold: true, color: ROYAL_BLUE
+
+  slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+    x: 7.033, y: 1.85, w: 5.3, h: 0.45,
+    fill: { color: NEON_LIME },
+    line: { color: DARK_INK, width: 1.2 },
+    rectRadius: 0.1
   });
-  const features = [
-    "1. Colloquial Indic Numerals: Interprets 'Pandra Sau' (1500), 'Pachshe' (500), Devanagari digits (१५००) & phonetic speech.",
-    "2. Semantic Entity Extraction: Identifies customer names and postpositional markers across dialects ('Ramesh ne', 'Ramesh-ukku').",
-    "3. Language Mirroring: Detects input dialect and speaks confirmation in the exact same language.",
-    "4. Professional Male Voice: Calibrated baritone resonance (pitch: 0.90, rate: 0.96) for authoritative shop acoustics.",
-    "5. Live Metric Querying: Answers business questions ('Kitni sale hui?') calculated on the fly from persistent records."
-  ];
-  slide.addText(features.join("\n\n"), {
-    x: 7.1, y: 2.5, w: 5.0, h: 3.8,
-    fontSize: 10, color: '333333', lineSpacingMultiple: 1.15
+  slide.addText("🌐 VERNACULAR INDIC NLP & TTS", {
+    x: 7.033, y: 1.85, w: 5.3, h: 0.45,
+    fontSize: 10, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
   });
 
-  slide.addNotes("Our engine recognizes speech across 6 commercial Indian languages, normalizes numbers spoken colloquially, extracts customer entities, and replies using a professional male voice tone.");
+  const nlpPoints = [
+    "• Colloquial Indic Numerals: Interprets 'Pandra Sau' (1500), 'Dhai Hazaar' (2500), Devanagari digits (१५००) & spoken amounts.",
+    "• Semantic Entity Extraction: Extracts customer names ('Ramesh ne 500 diye' -> Customer: Ramesh, Amt: 500, Type: Repayment).",
+    "• 6 Supported Commercial Locales: Hindi, Marathi, Telugu, Tamil, English, and Mixed Hinglish.",
+    "• Male Baritone Confirmation: SpeechSynthesis tuned with pitch=0.90, rate=0.96 for clear, authoritative counter audio."
+  ];
+  slide.addText(nlpPoints.join("\n\n"), {
+    x: 7.083, y: 2.45, w: 5.2, h: 3.8,
+    fontSize: 10, color: '222222', lineSpacingMultiple: 1.2
+  });
+
+  slide.addNotes("We built BoloHelp to directly leverage Wispr Flow's superior speech understanding, backed by custom vernacular NLP tailored for Indian counter trade.");
 }
 
 // ==========================================
-// SLIDE 6: COMPLETE TECH STACK & ARCHITECTURE
+// SLIDE 6: ENGINEERING TECH STACK
 // ==========================================
 {
   const slide = pptx.addSlide();
@@ -346,50 +458,50 @@ function addFooter(slide, slideNum) {
   addFooter(slide, 6);
 
   const stackItems = [
-    { layer: "Frontend Framework", tech: "React 19 + TypeScript + Vite 8", desc: "Ultra-fast client bundle (<3s compilation), strictly typed data structures, mobile-first responsive PWA.", color: ROYAL_BLUE },
-    { layer: "Styling & Visuals", tech: "Tailwind CSS + Custom Doodly CSS", desc: "Crafty sketchbook aesthetic, 2.5px hand-drawn borders, offset drop shadows (#151515), custom SVG doodles.", color: DEEP_BLUE },
-    { layer: "Voice Recognition (STT)", tech: "Web Speech API + Dialect Locales", desc: "Native browser speech recognition mapped to hi-IN, mr-IN, te-IN, ta-IN, en-IN with fallback input matrix.", color: BRIGHT_YELLOW, darkText: true },
-    { layer: "Voice Synthesis (TTS)", tech: "SpeechSynthesis API (Male Baritone)", desc: "Indian male voice prioritization (Microsoft Ravi/Hemant/Mohan/Valluvar) tuned with pitch=0.90, rate=0.96.", color: MINT_TEAL, darkText: true },
-    { layer: "Storage & Persistence", tech: "IndexedDB / LocalStorage Engine", desc: "Strict per-user tenant isolation, zero cloud leakage for prototype, offline-first data persistence.", color: NEON_LIME, darkText: true },
-    { layer: "Analytics & Reports", tech: "Recharts + Dynamic Aggregation", desc: "7-day sales vs expense bar charts, cashflow breakdown pie charts, revenue vs profit distinctions.", color: ELECTRIC_PINK }
+    { layer: "Frontend Framework", tech: "React 19 + TypeScript + Vite 8", desc: "Sub-second hot-reloads, zero bundle bloat, responsive PWA architecture.", color: ROYAL_BLUE, textCol: WHITE },
+    { layer: "Voice Recognition", tech: "Wispr Flow Context + Web Speech", desc: "Real-time speech transcription mapped to Indian dialect locales.", color: BRIGHT_YELLOW, textCol: DARK_INK },
+    { layer: "Voice Synthesis (TTS)", tech: "Indian Male Baritone Voice Engine", desc: "Prioritizes Indian English/Hindi male voices (Ravi/Hemant) at 0.90 pitch.", color: MINT_TEAL, textCol: DARK_INK },
+    { layer: "Persistence Layer", tech: "Local Tenant Storage (Offline First)", desc: "Isolated per-user khata records, instant reads/writes with zero cloud lag.", color: NEON_LIME, textCol: DARK_INK },
+    { layer: "Data Visualizations", tech: "Recharts 2.x Dynamic Graphs", desc: "Interactive 7-day revenue, operating expense bars, and cashflow pie charts.", color: ELECTRIC_PINK, textCol: WHITE },
+    { layer: "Styling & Aesthetics", tech: "Tailwind CSS + Handcrafted Doodly CSS", desc: "Sketchbook borders (2.5px), playful stickers, offset drop-shadows.", color: DEEP_BLUE, textCol: WHITE }
   ];
 
   stackItems.forEach((item, idx) => {
     const row = Math.floor(idx / 3);
     const col = idx % 3;
-    const x = 0.8 + col * 3.9;
-    const y = 1.8 + row * 2.5;
+    const x = 0.8 + col * 3.97;
+    const y = 1.6 + row * 2.5;
 
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x, y, w: 3.6, h: 2.2,
+      x, y, w: 3.75, h: 2.3,
       fill: { color: WHITE },
       line: { color: DARK_INK, width: 2 },
       rectRadius: 0.12
     });
 
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x: x + 0.15, y: y + 0.15, w: 3.3, h: 0.35,
+      x: x + 0.15, y: y + 0.15, w: 3.45, h: 0.35,
       fill: { color: item.color },
       line: { color: DARK_INK, width: 1 },
       rectRadius: 0.08
     });
     slide.addText(item.layer.toUpperCase(), {
-      x: x + 0.15, y: y + 0.15, w: 3.3, h: 0.35,
-      fontSize: 9, bold: true, color: item.darkText ? DARK_INK : WHITE, align: 'center', valign: 'middle'
+      x: x + 0.15, y: y + 0.15, w: 3.45, h: 0.35,
+      fontSize: 9, bold: true, color: item.textCol, align: 'center', valign: 'middle'
     });
 
     slide.addText(item.tech, {
-      x: x + 0.2, y: y + 0.6, w: 3.2, h: 0.45,
+      x: x + 0.2, y: y + 0.58, w: 3.35, h: 0.45,
       fontSize: 11, bold: true, color: ROYAL_BLUE
     });
 
     slide.addText(item.desc, {
-      x: x + 0.2, y: y + 1.05, w: 3.2, h: 1.0,
-      fontSize: 9, color: '444444', lineSpacingMultiple: 1.2
+      x: x + 0.2, y: y + 1.05, w: 3.35, h: 1.1,
+      fontSize: 9.5, color: '444444', lineSpacingMultiple: 1.2
     });
   });
 
-  slide.addNotes("Here is our production-ready tech stack. We chose React, Vite, and TypeScript for rapid responsiveness, coupled with native Web Speech API and an offline-resilient local storage engine.");
+  slide.addNotes("Modern frontend engineering meets battle-tested audio APIs. The app compiles in under 3 seconds and is 100% responsive across mobile and desktop devices.");
 }
 
 // ==========================================
@@ -398,10 +510,9 @@ function addFooter(slide, slideNum) {
 {
   const slide = pptx.addSlide();
   slide.background = { color: WARM_CREAM };
-  addHeader(slide, "The 7-Step Hackathon Verification Scenario", "Live Demo");
+  addHeader(slide, "The 7-Step Hackathon Verification Proof", "Live Demo");
   addFooter(slide, 7);
 
-  // Big verification table
   const demoRows = [
     [
       { text: "Step", options: { bold: true, fill: { color: ROYAL_BLUE }, color: WHITE } },
@@ -418,8 +529,8 @@ function addFooter(slide, slideNum) {
     [
       { text: "2. Credit", options: { bold: true } },
       { text: '"Ramesh ne 500 rupaye udhaar liye."' },
-      { text: "Credit Given to Ramesh: ₹500" },
-      { text: "Ramesh Khata opened: Balance = ₹500", options: { bold: true, color: '008000' } }
+      { text: "Credit to Ramesh: ₹500" },
+      { text: "Ramesh Khata: Balance = ₹500", options: { bold: true, color: '008000' } }
     ],
     [
       { text: "3. Expense", options: { bold: true } },
@@ -428,7 +539,7 @@ function addFooter(slide, slideNum) {
       { text: "Operating Expenses increased by ₹300", options: { bold: true, color: '008000' } }
     ],
     [
-      { text: "4. Repayment", options: { bold: true } },
+      { text: "4. Repay", options: { bold: true } },
       { text: '"Ramesh ne 200 rupaye wapas diye."' },
       { text: "Payment Received: ₹200 from Ramesh" },
       { text: "Ramesh Balance: ₹500 - ₹200 = EXACTLY ₹300!", options: { bold: true, color: 'B22222' } }
@@ -436,33 +547,33 @@ function addFooter(slide, slideNum) {
     [
       { text: "5. Query", options: { bold: true } },
       { text: '"Aaj kitni sale hui aur kitna kharcha?"' },
-      { text: "Calculates live sum from DB" },
-      { text: "Assistant speaks live totals aloud", options: { bold: true } }
+      { text: "Aggregates live sums from DB" },
+      { text: "Assistant speaks net numbers aloud", options: { bold: true } }
     ],
     [
       { text: "6. Reports", options: { bold: true } },
-      { text: "Open visual reports" },
-      { text: "Recharts daily & weekly cashflow" },
+      { text: "Open visual analytics tab" },
+      { text: "Recharts daily sales & expense trends" },
       { text: "Visual charts match database 100%", options: { bold: true } }
     ],
     [
       { text: "7. Ledger", options: { bold: true } },
-      { text: "View Ramesh Customer Khata" },
-      { text: "Timeline: ₹500 credit, ₹200 paid" },
+      { text: "Open Customer Khata modal" },
+      { text: "Audit log: ₹500 credit, ₹200 paid" },
       { text: "1-Click WhatsApp payment reminder", options: { bold: true, color: '008000' } }
     ]
   ];
 
   slide.addTable(demoRows, {
-    x: 0.8, y: 1.8, w: 11.6, h: 4.8,
-    colW: [1.4, 3.8, 3.4, 3.0],
-    border: { color: DARK_INK, width: 1.5 },
+    x: 0.8, y: 1.6, w: 11.733, h: 4.9,
+    colW: [1.3, 3.8, 3.4, 3.233],
+    border: { color: DARK_INK, width: 1.2 },
     fontSize: 9.5,
     align: 'left',
     valign: 'middle'
   });
 
-  slide.addNotes("Notice the mathematical precision in Step 4: Ramesh takes ₹500 credit, repays ₹200, and his balance updates to exactly ₹300 across the ledger, transaction log, and dashboard without discrepancies.");
+  slide.addNotes("Judges, notice Step 4: Ramesh takes ₹500 credit and repays ₹200. His balance is updated to exactly ₹300 across all cards and ledgers with zero discrepancy.");
 }
 
 // ==========================================
@@ -471,95 +582,152 @@ function addFooter(slide, slideNum) {
 {
   const slide = pptx.addSlide();
   slide.background = { color: WARM_CREAM };
-  addHeader(slide, "Market Opportunity: India's Unorganized Retail Giant", "Market Sizing");
+  addHeader(slide, "Market Sizing: India's $1.1T Unorganized Retail Giant", "Market Opportunity");
   addFooter(slide, 8);
 
   const marketCards = [
-    { level: "TAM (Total Addressable)", figure: "$1.1 Trillion", desc: "63.3 Million MSMEs across India; $1.1 Trillion retail market where 90% is unorganized cash & credit.", color: ROYAL_BLUE },
-    { level: "SAM (Serviceable Addressable)", figure: "$240 Billion", desc: "35 Million Kiranas, neighborhood grocery stores, vegetable vendors, dairy booths & street food sellers.", color: DEEP_BLUE },
-    { level: "SOM (Serviceable Obtainable)", figure: "$12 Billion", desc: "12 Million smartphone-enabled micro-retailers who already adopted UPI QR soundboxes on their counters.", color: NEON_LIME, darkText: true }
+    {
+      level: "TAM (Total Addressable)",
+      figure: "$1.1 Trillion",
+      desc: "63.3 Million MSMEs across India. Over 90% of India's retail remains unorganized cash and informal credit.",
+      pillBg: ROYAL_BLUE,
+      pillText: WHITE
+    },
+    {
+      level: "SAM (Serviceable Addressable)",
+      figure: "$240 Billion",
+      desc: "35 Million Kiranas, neighborhood grocery stores, vegetable vendors, milk booths, and tea stalls.",
+      pillBg: DEEP_BLUE,
+      pillText: WHITE
+    },
+    {
+      level: "SOM (Serviceable Obtainable)",
+      figure: "$12 Billion",
+      desc: "12 Million smartphone-equipped merchants who have already embraced UPI QR soundboxes on their counters.",
+      pillBg: NEON_LIME,
+      pillText: DARK_INK
+    }
   ];
 
   marketCards.forEach((m, idx) => {
-    const x = 0.8 + idx * 3.9;
+    const x = 0.8 + idx * 3.97;
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x, y: 1.8, w: 3.6, h: 4.6,
+      x, y: 1.6, w: 3.75, h: 4.9,
       fill: { color: WHITE },
-      line: { color: DARK_INK, width: 2.5 },
+      line: { color: DARK_INK, width: 2 },
       rectRadius: 0.15
     });
 
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x: x + 0.2, y: 2.1, w: 3.2, h: 0.45,
-      fill: { color: m.color },
-      line: { color: DARK_INK, width: 1.5 },
+      x: x + 0.2, y: 1.85, w: 3.35, h: 0.45,
+      fill: { color: m.pillBg },
+      line: { color: DARK_INK, width: 1.2 },
       rectRadius: 0.1
     });
     slide.addText(m.level.toUpperCase(), {
-      x: x + 0.2, y: 2.1, w: 3.2, h: 0.45,
-      fontSize: 10, bold: true, color: m.darkText ? DARK_INK : WHITE, align: 'center', valign: 'middle'
+      x: x + 0.2, y: 1.85, w: 3.35, h: 0.45,
+      fontSize: 9.5, bold: true, color: m.pillText, align: 'center', valign: 'middle'
     });
 
     slide.addText(m.figure, {
-      x: x + 0.2, y: 2.8, w: 3.2, h: 0.8,
+      x: x + 0.2, y: 2.55, w: 3.35, h: 0.75,
       fontSize: 32, bold: true, color: ROYAL_BLUE, align: 'center'
     });
 
     slide.addText(m.desc, {
-      x: x + 0.3, y: 3.8, w: 3.0, h: 2.2,
+      x: x + 0.25, y: 3.45, w: 3.25, h: 2.8,
       fontSize: 11, color: '333333', lineSpacingMultiple: 1.3
     });
   });
 
-  slide.addNotes("India has 63 million MSMEs. 85% of them already have a UPI soundbox on their counter. If UPI solved audio confirmation for payments, BoloHelp solves speech recording for the entire business.");
+  slide.addNotes("UPI Soundboxes proved that Indian merchants love audio confirmation. BoloHelp provides the recording companion to that audio confirmation, capturing the rest of the business.");
 }
 
 // ==========================================
-// SLIDE 9: BUSINESS MODEL & MONETIZATION
+// SLIDE 9: BUSINESS MODEL
 // ==========================================
 {
   const slide = pptx.addSlide();
   slide.background = { color: WARM_CREAM };
-  addHeader(slide, "Monetization: Three High-Margin Revenue Streams", "Business Model");
+  addHeader(slide, "Monetization: High-Margin Revenue Engine", "Business Model");
   addFooter(slide, 9);
 
   const streams = [
-    { title: "BoloHelp Pro SaaS", price: "₹99 / Month", points: ["Core voice ledger is free for adoption", "Pro unlocks automated WhatsApp debt recovery bots", "Multi-device staff sync & PDF GST tax exports", "High ROI: Recovers ₹10K lost credit for ₹99/mo"], color: BRIGHT_YELLOW },
-    { title: "Merchant Credit Underwriting", price: "1 - 2% Origination", points: ["90% of micro-merchants lack formal bank credit", "BoloHelp verified cashflow creates alternative credit score", "Partnering with licensed NBFCs for working capital loans", "Zero balance sheet required for ₹50K credit lines"], color: MINT_TEAL },
-    { title: "Hardware Soundbox SDK", price: "Licensing / Rev-Share", points: ["Licensing lightweight voice engine to POS soundbox makers", "Turning 1-way soundboxes into 2-way voice business terminals", "Pre-installed BoloHelp OS on merchant Android POS devices", "Partnerships with bank merchant acquirers"], color: ELECTRIC_PINK }
+    {
+      title: "BoloHelp Pro SaaS",
+      price: "₹99 / Month",
+      points: [
+        "Core voice khata is free forever to drive rapid viral adoption.",
+        "Pro tier includes automated WhatsApp payment reminder bots.",
+        "Multi-staff counter synchronization and PDF exports for GST.",
+        "Massive ROI: Recovers ₹10K+ forgotten credit for just ₹99/mo."
+      ],
+      pillBg: BRIGHT_YELLOW,
+      pillText: DARK_INK
+    },
+    {
+      title: "Credit Underwriting",
+      price: "1 - 2% Origination",
+      points: [
+        "90% of micro-merchants lack formal bank credit history.",
+        "BoloHelp verified cashflow creates an alternate credit score.",
+        "Partnering with licensed NBFCs for instant working capital loans.",
+        "Zero paperwork required for ₹50K inventory credit lines."
+      ],
+      pillBg: MINT_TEAL,
+      pillText: DARK_INK
+    },
+    {
+      title: "Soundbox Hardware SDK",
+      price: "Licensing / Rev-Share",
+      points: [
+        "Licensing lightweight voice engine to UPI soundbox manufacturers.",
+        "Transforming 1-way soundboxes into 2-way conversational counter terminals.",
+        "Pre-installed BoloHelp OS on merchant Android POS devices.",
+        "Bank and fintech distribution partnerships."
+      ],
+      pillBg: ELECTRIC_PINK,
+      pillText: WHITE
+    }
   ];
 
   streams.forEach((st, idx) => {
-    const x = 0.8 + idx * 3.9;
+    const x = 0.8 + idx * 3.97;
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x, y: 1.8, w: 3.6, h: 4.6,
+      x, y: 1.6, w: 3.75, h: 4.9,
       fill: { color: WHITE },
-      line: { color: DARK_INK, width: 2.5 },
+      line: { color: DARK_INK, width: 2 },
       rectRadius: 0.15
     });
 
-    slide.addText(st.title, {
-      x: x + 0.2, y: 2.1, w: 3.2, h: 0.4,
-      fontSize: 13, bold: true, color: ROYAL_BLUE
+    slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+      x: x + 0.2, y: 1.85, w: 3.35, h: 0.45,
+      fill: { color: st.pillBg },
+      line: { color: DARK_INK, width: 1.2 },
+      rectRadius: 0.1
+    });
+    slide.addText(st.title.toUpperCase(), {
+      x: x + 0.2, y: 1.85, w: 3.35, h: 0.45,
+      fontSize: 10, bold: true, color: st.pillText, align: 'center', valign: 'middle'
     });
 
     slide.addText(st.price, {
-      x: x + 0.2, y: 2.5, w: 3.2, h: 0.5,
-      fontSize: 18, bold: true, color: DARK_INK
+      x: x + 0.2, y: 2.45, w: 3.35, h: 0.5,
+      fontSize: 18, bold: true, color: ROYAL_BLUE, align: 'center'
     });
 
     const pts = st.points.map(p => `• ${p}`).join("\n\n");
     slide.addText(pts, {
-      x: x + 0.2, y: 3.1, w: 3.2, h: 3.1,
-      fontSize: 10, color: '333333', lineSpacingMultiple: 1.2
+      x: x + 0.25, y: 3.05, w: 3.25, h: 3.2,
+      fontSize: 9.8, color: '333333', lineSpacingMultiple: 1.2
     });
   });
 
-  slide.addNotes("We monetize through a ₹99/month micro-SaaS tier, loan origination fees via NBFC lending partnerships based on verified oral khata records, and licensing our voice engine to POS hardware makers.");
+  slide.addNotes("A three-pillar business model: SaaS subscription for advanced automation, lending origination fees with NBFCs, and hardware SDK licensing to soundbox OEMs.");
 }
 
 // ==========================================
-// SLIDE 10: COMPETITIVE MOAT
+// SLIDE 10: COMPETITIVE ADVANTAGE
 // ==========================================
 {
   const slide = pptx.addSlide();
@@ -567,42 +735,64 @@ function addFooter(slide, slideNum) {
   addHeader(slide, "Competitive Advantage: Why BoloHelp Wins the Counter", "Competitive Moat");
   addFooter(slide, 10);
 
-  // Left card: Matrix
+  // Left card: 2x2 Positioning
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 0.8, y: 1.8, w: 5.6, h: 4.7,
+    x: 0.8, y: 1.6, w: 5.7, h: 4.9,
     fill: { color: WHITE },
-    line: { color: DARK_INK, width: 2.5 },
+    line: { color: DARK_INK, width: 2 },
     rectRadius: 0.15
   });
-  slide.addText("2x2 Positioning Landscape", {
-    x: 1.1, y: 2.0, w: 5.0, h: 0.4,
-    fontSize: 14, bold: true, color: ROYAL_BLUE
+
+  slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+    x: 1.0, y: 1.85, w: 5.3, h: 0.45,
+    fill: { color: BRIGHT_YELLOW },
+    line: { color: DARK_INK, width: 1.2 },
+    rectRadius: 0.1
   });
-  slide.addText("• High Typing / Complex Accounting:\nTally, Marg ERP, Busy Accounting\n\n• High Typing / Simple Ledger:\nKhatabook, OkCredit, PayTM Business\n\n• Voice-First / Zero Accounting Intelligence:\nGoogle Assistant, Siri, Alexa (No 'Khata' concept)\n\n• VOICE-FIRST + INTUITIVE KIRANA OS:\n⭐ BOLOHELP (Uncontested Top-Right Quadrant)", {
-    x: 1.1, y: 2.5, w: 5.0, h: 3.7,
-    fontSize: 11, color: '222222', lineSpacingMultiple: 1.3
+  slide.addText("2x2 MARKET POSITIONING MATRIX", {
+    x: 1.0, y: 1.85, w: 5.3, h: 0.45,
+    fontSize: 10, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
+  });
+
+  const matrixPoints = [
+    "• High Typing / Complex Accounting:\nTally, Marg ERP, Busy (Intimidating for Kirana shops)",
+    "• High Typing / Simple Ledger:\nKhatabook, OkCredit (Still requires looking down and manual typing)",
+    "• Voice-First / Zero Accounting Understanding:\nGoogle Assistant, Siri, Alexa (No concept of 'Udhaar' or khata math)",
+    "• VOICE-FIRST + KIRANA ACCOUNTING INTELLIGENCE:\n⭐ BOLOHELP (Uncontested Dominance at the Counter)"
+  ];
+  slide.addText(matrixPoints.join("\n\n"), {
+    x: 1.05, y: 2.45, w: 5.2, h: 3.8,
+    fontSize: 10.5, color: '222222', lineSpacingMultiple: 1.2
   });
 
   // Right card: 4 Moats
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 6.8, y: 1.8, w: 5.6, h: 4.7,
+    x: 6.833, y: 1.6, w: 5.7, h: 4.9,
     fill: { color: WHITE },
-    line: { color: DARK_INK, width: 2.5 },
+    line: { color: DARK_INK, width: 2 },
     rectRadius: 0.15
   });
-  slide.addText("Our 4 Unfair Advantages", {
-    x: 7.1, y: 2.0, w: 5.0, h: 0.4,
-    fontSize: 14, bold: true, color: ROYAL_BLUE
+
+  slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+    x: 7.033, y: 1.85, w: 5.3, h: 0.45,
+    fill: { color: NEON_LIME },
+    line: { color: DARK_INK, width: 1.2 },
+    rectRadius: 0.1
   });
+  slide.addText("OUR 4 UNFAIR ADVANTAGES", {
+    x: 7.033, y: 1.85, w: 5.3, h: 0.45,
+    fontSize: 10, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
+  });
+
   const moats = [
-    "1. Zero Cognitive Friction: Shopkeeper never has to look down or type numbers while talking to customers.",
-    "2. Proprietary Vernacular Mapping: Robust parsing of colloquial Indic number words and mixed Hinglish idioms.",
+    "1. Zero Cognitive Friction: Shopkeeper never has to look down or type numbers while attending customers.",
+    "2. Vernacular Context Engine: Accurate parsing of colloquial Indic number words and mixed Hinglish idioms.",
     "3. High-Trust Audio Confirmation: Verbal feedback loop ensures the merchant trusts every record without squinting at screens.",
     "4. WhatsApp Viral Loop: Direct pre-filled payment reminders on WhatsApp accelerate peer merchant adoption."
   ];
   slide.addText(moats.join("\n\n"), {
-    x: 7.1, y: 2.5, w: 5.0, h: 3.8,
-    fontSize: 10.5, color: '333333', lineSpacingMultiple: 1.2
+    x: 7.083, y: 2.45, w: 5.2, h: 3.8,
+    fontSize: 10.2, color: '222222', lineSpacingMultiple: 1.2
   });
 
   slide.addNotes("Generic accounting software demands that the shopkeeper become a data entry clerk. Siri and Alexa don't know what 'Udhaar' means. BoloHelp sits uniquely at the intersection.");
@@ -618,44 +808,68 @@ function addFooter(slide, slideNum) {
   addFooter(slide, 11);
 
   const quarters = [
-    { q: "Q1 2026 (Live Now)", title: "Core Voice Web PWA", desc: "• 6 Indian Languages\n• Offline Local Tenant Storage\n• 7-Step Hackathon Workflow\n• 1-Click WhatsApp Reminders", color: NEON_LIME, darkText: true },
-    { q: "Q2 2026", title: "WhatsApp Voice Bot", desc: "• Send WhatsApp voice note to record sales\n• Automated daily P&L summaries on WhatsApp\n• Multi-staff audio logging", color: BRIGHT_YELLOW, darkText: true },
-    { q: "Q3 2026", title: "Smart Soundbox 2-Way", desc: "• 2-way microphone integration with POS soundboxes\n• Tap soundbox button to record cash sales\n• Audio daily reconciliation", color: MINT_TEAL, darkText: true },
-    { q: "Q4 2026", title: "Kirana Micro-Lending", desc: "• Alternate credit scoring from oral khata records\n• Instant ₹20K-₹1L inventory credit via NBFC partners\n• Auto-repayment via UPI", color: ELECTRIC_PINK }
+    {
+      q: "Q1 2026 (Live Now)",
+      title: "Core Voice Web PWA",
+      desc: "• 6 Indian Languages\n• Offline Local Tenant Storage\n• 7-Step Hackathon Workflow\n• 1-Click WhatsApp Reminders",
+      color: NEON_LIME,
+      darkText: true
+    },
+    {
+      q: "Q2 2026",
+      title: "WhatsApp Voice Bot",
+      desc: "• Record sales via WhatsApp voice notes\n• Automated daily P&L summaries on WhatsApp\n• Multi-staff audio logging",
+      color: BRIGHT_YELLOW,
+      darkText: true
+    },
+    {
+      q: "Q3 2026",
+      title: "Smart Soundbox 2-Way",
+      desc: "• 2-way microphone integration on POS soundboxes\n• Tap button to record cash sales\n• Spoken daily reconciliation",
+      color: MINT_TEAL,
+      darkText: true
+    },
+    {
+      q: "Q4 2026",
+      title: "Kirana Micro-Lending",
+      desc: "• Alternate credit scoring from oral khata records\n• Instant ₹20K-₹1L inventory credit via NBFC partners\n• Auto-repayment via UPI",
+      color: ELECTRIC_PINK,
+      darkText: false
+    }
   ];
 
   quarters.forEach((q, idx) => {
-    const x = 0.8 + idx * 2.95;
+    const x = 0.8 + idx * 2.97;
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x, y: 1.8, w: 2.75, h: 4.6,
+      x, y: 1.6, w: 2.78, h: 4.9,
       fill: { color: WHITE },
       line: { color: DARK_INK, width: 2 },
       rectRadius: 0.15
     });
 
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x: x + 0.15, y: 2.05, w: 2.45, h: 0.45,
+      x: x + 0.15, y: 1.85, w: 2.48, h: 0.45,
       fill: { color: q.color },
-      line: { color: DARK_INK, width: 1.5 },
+      line: { color: DARK_INK, width: 1.2 },
       rectRadius: 0.1
     });
     slide.addText(q.q, {
-      x: x + 0.15, y: 2.05, w: 2.45, h: 0.45,
+      x: x + 0.15, y: 1.85, w: 2.48, h: 0.45,
       fontSize: 9, bold: true, color: q.darkText ? DARK_INK : WHITE, align: 'center', valign: 'middle'
     });
 
     slide.addText(q.title, {
-      x: x + 0.15, y: 2.7, w: 2.45, h: 0.5,
+      x: x + 0.15, y: 2.5, w: 2.48, h: 0.5,
       fontSize: 12, bold: true, color: ROYAL_BLUE, align: 'center'
     });
 
     slide.addText(q.desc, {
-      x: x + 0.15, y: 3.3, w: 2.45, h: 2.8,
-      fontSize: 9.5, color: '333333', lineSpacingMultiple: 1.3
+      x: x + 0.15, y: 3.15, w: 2.48, h: 3.1,
+      fontSize: 9.8, color: '333333', lineSpacingMultiple: 1.25
     });
   });
 
-  slide.addNotes("Our live PWA is step one. Next, we bring BoloHelp directly into WhatsApp voice notes, integrate into counter soundbox hardware, and unlock alternate credit for underbanked shopkeepers.");
+  slide.addNotes("Our live web application is stage 1. Next, we bring BoloHelp directly to WhatsApp voice notes, integrate into counter soundboxes, and unlock alternate credit lines.");
 }
 
 // ==========================================
@@ -665,58 +879,58 @@ function addFooter(slide, slideNum) {
   const slide = pptx.addSlide();
   slide.background = { color: ROYAL_BLUE };
 
-  // Inner card
+  // Center Hero Card
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 1.0, y: 1.0, w: 11.33, h: 5.5,
+    x: 0.8, y: 0.8, w: 11.733, h: 5.9,
     fill: { color: WHITE },
-    line: { color: BRIGHT_YELLOW, width: 4 },
+    line: { color: BRIGHT_YELLOW, width: 3.5 },
     rectRadius: 0.2
   });
 
   slide.addText("BoloHelp", {
-    x: 1.5, y: 1.5, w: 10.3, h: 0.8,
-    fontSize: 44, bold: true, color: ROYAL_BLUE, align: 'center', fontFace: 'Trebuchet MS'
+    x: 1.2, y: 1.3, w: 10.933, h: 0.8,
+    fontSize: 48, bold: true, color: ROYAL_BLUE, align: 'center', fontFace: 'Trebuchet MS'
   });
 
   slide.addText('"Aap Bolo, BoloHelp Sambhale!"', {
-    x: 1.5, y: 2.3, w: 10.3, h: 0.6,
+    x: 1.2, y: 2.1, w: 10.933, h: 0.5,
     fontSize: 22, bold: true, color: DEEP_BLUE, align: 'center', italic: true
   });
 
   slide.addText("Bringing Financial Dignity and Digital Inclusion to Every Indian Shopkeeper.\nBecause technology must adapt to the way hardworking people speak — not the other way around.", {
-    x: 2.0, y: 3.0, w: 9.3, h: 0.9,
-    fontSize: 13, color: '444444', align: 'center', lineSpacingMultiple: 1.2
+    x: 1.5, y: 2.8, w: 10.333, h: 0.9,
+    fontSize: 13, color: '444444', align: 'center', lineSpacingMultiple: 1.3
   });
 
   // Action Pills
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 2.2, y: 4.1, w: 4.2, h: 0.7,
+    x: 2.0, y: 4.0, w: 4.4, h: 0.65,
     fill: { color: BRIGHT_YELLOW },
     line: { color: DARK_INK, width: 2 },
     rectRadius: 0.15
   });
-  slide.addText("TRY LIVE APP: http://127.0.0.1:5173", {
-    x: 2.2, y: 4.1, w: 4.2, h: 0.7,
-    fontSize: 12, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
+  slide.addText("🌐 LIVE DEMO: bolohelp.vercel.app", {
+    x: 2.0, y: 4.0, w: 4.4, h: 0.65,
+    fontSize: 11.5, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
   });
 
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 6.9, y: 4.1, w: 4.2, h: 0.7,
+    x: 6.9, y: 4.0, w: 4.4, h: 0.65,
     fill: { color: NEON_LIME },
     line: { color: DARK_INK, width: 2 },
     rectRadius: 0.15
   });
-  slide.addText("OPEN 7-STEP DEMO IN NAVBAR", {
-    x: 6.9, y: 4.1, w: 4.2, h: 0.7,
-    fontSize: 12, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
+  slide.addText("📦 GITHUB: github.com/NickXBT/bolohelp", {
+    x: 6.9, y: 4.0, w: 4.4, h: 0.65,
+    fontSize: 11.5, bold: true, color: DARK_INK, align: 'center', valign: 'middle'
   });
 
-  slide.addText("Thank You, Judges! We are ready for Q&A.", {
-    x: 1.5, y: 5.2, w: 10.3, h: 0.5,
-    fontSize: 16, bold: true, color: ROYAL_BLUE, align: 'center'
+  slide.addText("Built with ❤️ for Scaler × Wispr: India Runs on Voice Hackathon 2026\nThank You, Esteemed Judges! We are ready for Q&A.", {
+    x: 1.5, y: 5.0, w: 10.333, h: 0.8,
+    fontSize: 14, bold: true, color: ROYAL_BLUE, align: 'center', lineSpacingMultiple: 1.2
   });
 
-  slide.addNotes("Thank you, esteemed judges. BoloHelp is built for the backbone of India's retail economy. The entire application is running live and ready for you to try. We would love to take your questions!");
+  slide.addNotes("Thank you, esteemed judges. BoloHelp is built for the backbone of India's retail economy. The entire application is deployed live on Vercel and ready for you to try. We would love to take your questions!");
 }
 
 // Generate files in project dir and artifact dir
@@ -726,7 +940,6 @@ const artifactFilePath = 'C:\\Users\\Nikhil\\.gemini\\antigravity\\brain\\f5527d
 pptx.writeFile({ fileName: projectFilePath })
   .then(() => {
     console.log(`✓ PowerPoint saved to project folder: ${projectFilePath}`);
-    // Copy to artifact folder
     fs.copyFileSync(projectFilePath, artifactFilePath);
     console.log(`✓ PowerPoint copied to artifact folder: ${artifactFilePath}`);
   })
