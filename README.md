@@ -7,6 +7,7 @@
 
 <br />
 
+[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-bolohelp.vercel.app-FFD928?style=for-the-badge&logo=vercel&logoColor=151515)](https://bolohelp.vercel.app/)
 [![Hackathon](https://img.shields.io/badge/HACKATHON-Scaler%20%C3%97%20Wispr%20Flow-173FA8?style=for-the-badge&logo=soundcharts&logoColor=FFD928)](https://platform.wisprflow.ai)
 [![Voice Interface](https://img.shields.io/badge/VOICE%20ENGINE-Wispr%20Flow%20API%20(16kHz%20PCM)-20CFA0?style=for-the-badge&logo=waveform&logoColor=151515)](https://platform.wisprflow.ai)
 [![React](https://img.shields.io/badge/REACT-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
@@ -19,7 +20,7 @@
 
 > ### 📢 *"No typing. No complicated accounting. Just speak your business, and BoloHelp takes care of the records."*
 
-[🚀 Live Demo](http://localhost:5173/) • [📊 Architecture](#-architecture--data-flow) • [🌊 Wispr Flow API Specs](#-wispr-flow-api-integration) • [🧪 Test Suite](#-automated-verification-suite) • [📑 Pitch Deck](#-pitch-deck--hackathon-assets)
+[🚀 Live Production App](https://bolohelp.vercel.app/) • [📊 Architecture](#-architecture--data-flow) • [🌊 Wispr Flow API Specs](#-wispr-flow-api-integration) • [🧪 Test Suite](#-automated-verification-suite) • [📑 Pitch Deck](#-pitch-deck--hackathon-assets)
 
 ---
 
@@ -212,6 +213,15 @@ BoloHelp natively recognizes mixed-language expressions (code-switching) across 
 - [x] **Data Privacy Vault**: 100% private, isolated LocalStorage per account. Zero cloud leakage.
 - [x] **Interactive In-App Pitch Deck**: 12-slide presentation accessible via top navigation.
 - [x] **Automated PPTX Generator**: Auto-generates presentation slides (`pptxgenjs`).
+
+---
+
+## 🌐 Live Production Deployment
+
+**BoloHelp is deployed and live on Vercel:**  
+👉 **[https://bolohelp.vercel.app/](https://bolohelp.vercel.app/)**
+
+*Featuring real-time Web Audio PCM 16kHz capture, Wispr Flow contextual scribe, 6 Indian vernacular languages, and instant ledger balance accounting.*
 
 ---
 
