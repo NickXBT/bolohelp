@@ -337,8 +337,7 @@ bolohelp/
 
 ## 👨‍💻 Team & Credits
 
-- **Developer**: Nikhil Awadhwal ([@NickXBT](https://github.com/NickXBT))
-- **Event**: Scaler × Wispr: "India Runs on Voice" Hackathon 2026
+- **Developer**: Nikhil Awadhwal ([@NickXBT](https://github.com/Nick- **Event**: Scaler × Wispr: "India Runs on Voice" Hackathon 2026
 - **Voice Platform**: [Wispr Flow (platform.wisprflow.ai)](https://platform.wisprflow.ai)
 
 ---
